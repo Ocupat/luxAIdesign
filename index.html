@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurator Camera 3D - cu Three.js</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #uiPanel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 280px;
+            z-index: 10;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 3px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        select, input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .checkbox-group {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background: #fafafa;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+        #infoBar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 10;
+        }
+        #loadingOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+            font-size: 24px;
+        }
+        #produseInfo {
+            margin-top: 15px;
+            font-size: 13px;
+            display: none;
+        }
+        #listaProduse {
+            padding-left: 18px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingOverlay">
+        <div>
+            <p>⏳ Se încarcă...</p>
+            <p style="font-size:14px;">Trage de pereți cu mouse-ul pentru a roti camera</p>
+        </div>
+    </div>
+
+    <div id="uiPanel">
+        <h2>🎨 Configurator 3D</h2>
+        <form id="configForm">
+            <div class="form-group">
+                <label for="stil">Stil:</label>
+                <select id="stil" required>
+                    <option value="modern">Modern</option>
+                    <option value="scandinav">Scandinav</option>
+                    <option value="industrial">Industrial</option>
+                </select>
+            </div>
+            
+            <!-- NOUA CATEGORIE: Selectare mobilier -->
+            <div class="form-group">
+                <label>📦 Tipuri de mobilier dorite:</label>
+                <div class="checkbox-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkCanapea" value="canapea" checked>
+                        <label for="chkCanapea">Canapea</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkPat" value="pat">
+                        <label for="chkPat">Pat</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkDulap" value="dulap">
+                        <label for="chkDulap">Dulap</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkNoptiera" value="noptiera">
+                        <label for="chkNoptiera">Noptieră</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkBirou" value="birou">
+                        <label for="chkBirou">Birou</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkMasa" value="masa">
+                        <label for="chkMasa">Masă de cafea</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkRaft" value="raft">
+                        <label for="chkRaft">Raft / Bibliotecă</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkComoda" value="comoda">
+                        <label for="chkComoda">Comodă</label>
+                    </div>
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="chkScaun" value="scaun">
+                        <label for="chkScaun">Scaun</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="buget">Buget maxim (RON):</label>
+                <select id="buget" required>
+                    <option value="3000">Buget redus (3000 RON)</option>
+                    <option value="6000">Buget mediu (6000 RON)</option>
+                    <option value="10000">Buget mare (10000 RON)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="lungime">Lungime (m):</label>
+                <input type="number" id="lungime" min="2" max="10" step="0.1" value="5" required>
+            </div>
+            <div class="form-group">
+                <label for="latime">Lățime (m):</label>
+                <input type="number" id="latime" min="2" max="10" step="0.1" value="4" required>
+            </div>
+            <div class="form-group">
+                <label for="inaltime">Înălțime (m):</label>
+                <input type="number" id="inaltime" min="2.2" max="4" step="0.1" value="2.5" required>
+            </div>
+            <button type="submit">Generează camera 3D</button>
+        </form>
+        <div id="produseInfo">
+            <strong>📋 Mobilier selectat:</strong>
+            <ul id="listaProduse"></ul>
+            <p><strong>Total: <span id="pretTotal"></span> RON</strong></p>
+            <button id="btnCumpara" style="background:#27ae60;">🛒 Cumpără tot</button>
+        </div>
+    </div>
+
+    <div id="infoBar">🖱️ Click și trage pentru a roti | Scroll pentru zoom | Click dreapta pentru pan</div>
+
+    <!-- Three.js CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // ========== SCENA GLOBALĂ ==========
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB);
+        scene.fog = new THREE.Fog(0x87CEEB, 10, 50);
+
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 100);
+        camera.position.set(8, 6, 8);
+        camera.lookAt(0, 1, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.body.appendChild(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.target.set(2.5, 1.25, 2);
+        controls.update();
+
+        // ========== ILUMINARE ==========
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffffff, 2);
+        sunLight.position.set(10, 15, 5);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 1024;
+        sunLight.shadow.mapSize.height = 1024;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 50;
+        sunLight.shadow.camera.left = -10;
+        sunLight.shadow.camera.right = 10;
+        sunLight.shadow.camera.top = 10;
+        sunLight.shadow.camera.bottom = -10;
+        scene.add(sunLight);
+
+        // ========== PODEIA EXTERIOARĂ ==========
+        const groundGeometry = new THREE.PlaneGeometry(30, 30);
+        const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x4a7c59 });
+        const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = 0;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // ========== GRUP CAMERĂ ==========
+        let roomGroup = new THREE.Group();
+        scene.add(roomGroup);
+
+        // ========== FUNCȚIA DE CREARE CAMERĂ ==========
+        function createRoom(lungime, latime, inaltime) {
+            while(roomGroup.children.length > 0) {
+                roomGroup.remove(roomGroup.children[0]);
+            }
+
+            const wallThickness = 0.1;
+            const wallMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xf5f0e8,
+                roughness: 0.7
+            });
+
+            // Podeaua camerei
+            const floorGeometry = new THREE.PlaneGeometry(lungime, latime);
+            const floorMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xd4c5a9,
+                roughness: 0.6
+            });
+            const floor = new THREE.Mesh(floorGeometry, floorMaterial);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.set(lungime/2, 0.01, latime/2);
+            floor.receiveShadow = true;
+            roomGroup.add(floor);
+
+            function createWall(w, h, x, y, z, ry = 0) {
+                const geometry = new THREE.BoxGeometry(w, h, wallThickness);
+                const wall = new THREE.Mesh(geometry, wallMaterial);
+                wall.position.set(x, y, z);
+                wall.rotation.y = ry;
+                wall.castShadow = true;
+                wall.receiveShadow = true;
+                return wall;
+            }
+
+            roomGroup.add(createWall(lungime, inaltime, lungime/2, inaltime/2, 0, 0));
+            roomGroup.add(createWall(lungime, inaltime, lungime/2, inaltime/2, latime, 0));
+            roomGroup.add(createWall(latime, inaltime, 0, inaltime/2, latime/2, Math.PI/2));
+            
+            const wallRight = createWall(latime * 0.6, inaltime, lungime, inaltime/2, latime * 0.3, Math.PI/2);
+            roomGroup.add(wallRight);
+            const wallRight2 = createWall(latime * 0.3, inaltime, lungime, inaltime/2, latime * 0.85, Math.PI/2);
+            roomGroup.add(wallRight2);
+
+            const ceilingGeometry = new THREE.PlaneGeometry(lungime, latime);
+            const ceilingMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xffffff,
+                roughness: 0.8
+            });
+            const ceiling = new THREE.Mesh(ceilingGeometry, ceilingMaterial);
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.set(lungime/2, inaltime, latime/2);
+            ceiling.receiveShadow = true;
+            roomGroup.add(ceiling);
+
+            controls.target.set(lungime/2, inaltime/2, latime/2);
+            controls.update();
+
+            const maxDim = Math.max(lungime, latime, inaltime);
+            camera.position.set(lungime/2 + maxDim*0.8, inaltime/2 + maxDim*0.4, latime/2 + maxDim*0.8);
+            camera.lookAt(lungime/2, inaltime/2, latime/2);
+        }
+
+        // ========== CATALOG MOBILIER (actualizat cu tipuri) ==========
+        const catalog = [
+            { nume: "Canapea Modernă", tip: "canapea", stil: "modern", pret: 1500, dimensiune: [2, 0.8, 0.9], culoare: 0x3498db },
+            { nume: "Canapea Scandinavă", tip: "canapea", stil: "scandinav", pret: 1800, dimensiune: [2.2, 0.85, 0.9], culoare: 0xe8d5b7 },
+            { nume: "Canapea Industrială", tip: "canapea", stil: "industrial", pret: 2000, dimensiune: [2.1, 0.8, 0.95], culoare: 0x7f8c8d },
+            
+            { nume: "Pat Modern", tip: "pat", stil: "modern", pret: 2000, dimensiune: [2.1, 1.2, 1.6], culoare: 0x1abc9c },
+            { nume: "Pat Scandinav", tip: "pat", stil: "scandinav", pret: 2200, dimensiune: [2.1, 1.1, 1.7], culoare: 0xf5deb3 },
+            { nume: "Pat Industrial", tip: "pat", stil: "industrial", pret: 2500, dimensiune: [2.2, 1.2, 1.6], culoare: 0x34495e },
+            
+            { nume: "Dulap Modern", tip: "dulap", stil: "modern", pret: 1200, dimensiune: [1.5, 2, 0.6], culoare: 0x2c3e50 },
+            { nume: "Dulap Scandinav", tip: "dulap", stil: "scandinav", pret: 1400, dimensiune: [1.6, 2.1, 0.6], culoare: 0xd4a574 },
+            { nume: "Dulap Industrial", tip: "dulap", stil: "industrial", pret: 1600, dimensiune: [1.4, 2, 0.65], culoare: 0x5d6d7e },
+            
+            { nume: "Noptieră Modernă", tip: "noptiera", stil: "modern", pret: 350, dimensiune: [0.5, 0.5, 0.4], culoare: 0x34495e },
+            { nume: "Noptieră Scandinavă", tip: "noptiera", stil: "scandinav", pret: 400, dimensiune: [0.5, 0.55, 0.4], culoare: 0xf5deb3 },
+            
+            { nume: "Birou Modern", tip: "birou", stil: "modern", pret: 800, dimensiune: [1.4, 0.75, 0.6], culoare: 0x2c3e50 },
+            { nume: "Birou Scandinav", tip: "birou", stil: "scandinav", pret: 900, dimensiune: [1.3, 0.75, 0.6], culoare: 0xe8d5b7 },
+            { nume: "Birou Industrial", tip: "birou", stil: "industrial", pret: 750, dimensiune: [1.5, 0.75, 0.65], culoare: 0x7f8c8d },
+            
+            { nume: "Masă de cafea Modernă", tip: "masa", stil: "modern", pret: 500, dimensiune: [1.2, 0.5, 0.8], culoare: 0x3498db },
+            { nume: "Masă de cafea Industrială", tip: "masa", stil: "industrial", pret: 600, dimensiune: [1.2, 0.5, 0.8], culoare: 0x7f8c8d },
+            
+            { nume: "Raft Modern", tip: "raft", stil: "modern", pret: 300, dimensiune: [0.8, 1.8, 0.4], culoare: 0xe74c3c },
+            { nume: "Raft Scandinav", tip: "raft", stil: "scandinav", pret: 350, dimensiune: [0.8, 1.9, 0.4], culoare: 0xf5deb3 },
+            
+            { nume: "Comodă Modernă", tip: "comoda", stil: "modern", pret: 700, dimensiune: [0.8, 0.9, 0.5], culoare: 0xe67e22 },
+            { nume: "Comodă Scandinavă", tip: "comoda", stil: "scandinav", pret: 900, dimensiune: [0.8, 0.9, 0.5], culoare: 0xe8d5b7 },
+            
+            { nume: "Scaun Industrial", tip: "scaun", stil: "industrial", pret: 400, dimensiune: [0.5, 0.9, 0.5], culoare: 0x95a5a6 },
+            { nume: "Scaun Modern", tip: "scaun", stil: "modern", pret: 450, dimensiune: [0.5, 0.9, 0.5], culoare: 0x3498db }
+        ];
+
+        function plaseazaMobilier(produse, lungimeCamera, latimeCamera) {
+            // Ștergem mobilierul vechi
+            const toRemove = [];
+            roomGroup.children.forEach(child => {
+                if (child.userData && child.userData.isFurniture) {
+                    toRemove.push(child);
+                }
+            });
+            toRemove.forEach(child => roomGroup.remove(child));
+
+            // Poziții predefinite
+            const pozitii = [
+                { x: 1.5, z: 2.5, ry: 0 },
+                { x: lungimeCamera - 1.5, z: 1, ry: Math.PI },
+                { x: 1, z: latimeCamera - 1, ry: Math.PI/2 },
+                { x: lungimeCamera - 1, z: latimeCamera/2, ry: -Math.PI/2 },
+                { x: lungimeCamera/2, z: 1, ry: 0 },
+                { x: 1, z: 1.5, ry: Math.PI/4 },
+                { x: lungimeCamera - 1.5, z: latimeCamera - 1.5, ry: -Math.PI/3 }
+            ];
+
+            produse.forEach((produs, index) => {
+                const [w, h, d] = produs.dimensiune;
+                const geometry = new THREE.BoxGeometry(w, h, d);
+                const material = new THREE.MeshStandardMaterial({ 
+                    color: produs.culoare,
+                    roughness: 0.5,
+                    metalness: 0.1
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+                
+                const poz = pozitii[index % pozitii.length];
+                mesh.position.set(poz.x, h/2, poz.z);
+                mesh.rotation.y = poz.ry;
+                
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                mesh.userData = { isFurniture: true, nume: produs.nume, pret: produs.pret };
+                
+                roomGroup.add(mesh);
+            });
+        }
+
+        // ========== FUNCȚIE PENTRU OBȚINEREA TIPURILOR SELECTATE ==========
+        function getTipuriSelectate() {
+            const tipuri = [];
+            if (document.getElementById('chkCanapea').checked) tipuri.push('canapea');
+            if (document.getElementById('chkPat').checked) tipuri.push('pat');
+            if (document.getElementById('chkDulap').checked) tipuri.push('dulap');
+            if (document.getElementById('chkNoptiera').checked) tipuri.push('noptiera');
+            if (document.getElementById('chkBirou').checked) tipuri.push('birou');
+            if (document.getElementById('chkMasa').checked) tipuri.push('masa');
+            if (document.getElementById('chkRaft').checked) tipuri.push('raft');
+            if (document.getElementById('chkComoda').checked) tipuri.push('comoda');
+            if (document.getElementById('chkScaun').checked) tipuri.push('scaun');
+            return tipuri;
+        }
+
+        // ========== LOGICA FORMULAR ==========
+        document.getElementById('configForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const stil = document.getElementById('stil').value;
+            const buget = parseInt(document.getElementById('buget').value);
+            const lungime = parseFloat(document.getElementById('lungime').value);
+            const latime = parseFloat(document.getElementById('latime').value);
+            const inaltime = parseFloat(document.getElementById('inaltime').value);
+            const tipuriSelectate = getTipuriSelectate();
+
+            // Verificăm dacă s-a selectat cel puțin un tip
+            if (tipuriSelectate.length === 0) {
+                alert("⚠️ Te rog selectează cel puțin un tip de mobilier!");
+                return;
+            }
+
+            // Creăm camera 3D
+            createRoom(lungime, latime, inaltime);
+
+            // Selectăm mobilier: potrivire după stil, buget ȘI tipurile selectate
+            const produsePotrivite = catalog.filter(p => 
+                p.stil === stil && 
+                p.pret <= buget && 
+                tipuriSelectate.includes(p.tip)
+            );
+            
+            // Luăm câte un produs din fiecare tip selectat (maxim)
+            const produseSelectate = [];
+            const tipuriFolosite = new Set();
+            
+            for (const produs of produsePotrivite) {
+                if (!tipuriFolosite.has(produs.tip) && produseSelectate.length < 6) {
+                    produseSelectate.push(produs);
+                    tipuriFolosite.add(produs.tip);
+                }
+            }
+            
+            const pretTotal = produseSelectate.reduce((sum, p) => sum + p.pret, 0);
+
+            // Plasăm mobilierul în cameră
+            plaseazaMobilier(produseSelectate, lungime, latime);
+
+            // Actualizăm UI
+            const listaProduse = document.getElementById('listaProduse');
+            listaProduse.innerHTML = '';
+            
+            if (produseSelectate.length === 0) {
+                listaProduse.innerHTML = '<li style="color: #e74c3c;">Nu s-au găsit produse pentru selecția ta. Încearcă alt buget sau stil.</li>';
+            } else {
+                produseSelectate.forEach(p => {
+                    const li = document.createElement('li');
+                    li.textContent = `${p.nume} - ${p.pret} RON`;
+                    listaProduse.appendChild(li);
+                });
+                
+                // Adăugăm și tipurile care nu s-au găsit
+                const tipuriGasite = produseSelectate.map(p => p.tip);
+                const tipuriLipsa = tipuriSelectate.filter(t => !tipuriGasite.includes(t));
+                if (tipuriLipsa.length > 0) {
+                    const li = document.createElement('li');
+                    li.style.color = '#e67e22';
+                    li.textContent = `⚠️ Nu s-au găsit: ${tipuriLipsa.join(', ')} (buget/stil insuficient)`;
+                    listaProduse.appendChild(li);
+                }
+            }
+            
+            document.getElementById('pretTotal').textContent = pretTotal;
+            document.getElementById('produseInfo').style.display = 'block';
+        });
+
+        // ========== BUTON CUMPĂRĂ ==========
+        document.getElementById('btnCumpara').addEventListener('click', function() {
+            const items = [];
+            roomGroup.children.forEach(child => {
+                if (child.userData && child.userData.isFurniture) {
+                    items.push(`${child.userData.nume} - ${child.userData.pret} RON`);
+                }
+            });
+            
+            if (items.length === 0) {
+                alert("📭 Nu ai niciun produs în cameră!");
+                return;
+            }
+            
+            const total = items.reduce((sum, item) => {
+                const pret = parseInt(item.match(/\d+/)[0]);
+                return sum + pret;
+            }, 0);
+            
+            const mesaj = `🛒 Comanda ta:\n\n${items.join('\n')}\n\nTotal: ${total} RON\n\n(Simulare - comanda nu este reală)`;
+            alert(mesaj);
+        });
+
+        // ========== RENDER LOOP ==========
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // ========== CREARE CAMERĂ INIȚIALĂ ==========
+        createRoom(5, 4, 2.5);
+
+        document.getElementById('loadingOverlay').style.display = 'none';
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        console.log("✅ Configurator 3D cu selectare multiplă este gata!");
+    </script>
+</body>
+</html>
